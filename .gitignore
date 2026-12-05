@@ -19,7 +19,9 @@ docs/_build/
 
 # Local runtime files
 .env*
+.venv/
 webapp/uploads/
+webapp/feedback/
 *.log
 
 # Editor and OS files

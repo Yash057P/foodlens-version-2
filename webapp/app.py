@@ -99,6 +99,11 @@ def index():
     return send_from_directory(str(app.template_folder), "index.html")
 
 
+@app.get("/v2")
+def index_v2():
+    return send_from_directory(str(app.template_folder), "index_v2.html")
+
+
 @app.get("/about")
 def about():
     return send_from_directory(str(app.template_folder), "index.html")
@@ -132,6 +137,20 @@ def evaluation():
 @app.get("/api/classes")
 def classes():
     return jsonify(lens.class_map)
+
+
+NUTRITION_PATH = webapp_dir / "data" / "nutrition.json"
+
+
+@app.get("/api/foods")
+def foods():
+    """Per-dish facts for the v2 app: recipe info plus estimated nutrition per serving."""
+    nutrition = json.loads(NUTRITION_PATH.read_text(encoding="utf-8"))["classes"]
+    names = lens.class_map["index_to_name"].values()
+    payload = {name: {**lens.ingredients.get(name, {}), **nutrition.get(name, {})} for name in names}
+    response = jsonify(payload)
+    response.headers["Cache-Control"] = "public, max-age=3600"
+    return response
 
 
 @app.post("/api/feedback")
